@@ -27,8 +27,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: snapshot
-          name: Dev Build
-          prerelease: true
+          tag_name: release
+          name: Release
+          prerelease: false
           files: |
             ./build/libs/*.jar
