@@ -7,11 +7,10 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import meteordevelopment.orbit.EventHandler;
 
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 public class AutoAccept extends Module {
     private final SettingGroup sgGeneral = this.settings.getDefaultGroup();
@@ -41,16 +40,19 @@ public class AutoAccept extends Module {
         super(AstralAddon.CATEGORY, "auto-accept", "Auto accepts TPAs");
     }
 
-    private String pattern6b6t = ".*] (.*) wants to teleport to you\\.";
+    private static final Pattern PATTERN_6B6T =  Pattern.compile(".*] ([A-Za-z0-9_]{1,16}) wants to teleport to you\\.");
 
-    @EventHandler()
+    @EventHandler
     public void onMessageReceive(ReceiveMessageEvent event) {
         if (event.getMessage() == null || mc.player == null) return;
 
-        String message = MessageCleaner(event.getMessage().getString());
+        String message = messageCleaner(event.getMessage().getString());
 
-        if (PatternMatch(message)) {
-            String username = GetUsername(message);
+        Matcher matcher = getMatcher(message);
+        if (matcher == null) return;
+
+        if (matcher.find()) {
+            String username = matcher.group(1);
 
             if (whitelisted.get().contains(username)) {
                 ChatUtils.sendPlayerMsg(String.format("/tpy %s", username));
@@ -58,22 +60,11 @@ public class AutoAccept extends Module {
         }
     }
 
-    private String GetUsername(String message) {
-        Pattern pattern = GetPattern();
-        assert pattern != null;
-        Matcher matcher = pattern.matcher(message);
-
-        if (matcher.matches()) {
-            return matcher.group(1);
-        }
-        return null;
-    }
-
-    private Pattern GetPattern() {
+    private Pattern getPattern() {
         Pattern pattern = null;
         switch (mode.get()) {
             case Mode._6b6t:
-                pattern = Pattern.compile(pattern6b6t);
+                pattern = PATTERN_6B6T;
                 break;
             case Mode.Custom:
                 pattern = Pattern.compile(custom_pattern.get());
@@ -83,23 +74,18 @@ public class AutoAccept extends Module {
         }
         return pattern;
     }
-    private boolean PatternMatch(String message) {
-        Pattern pattern = GetPattern();
-        assert pattern != null;
-        return pattern.matcher(message).find();
+
+    private Matcher getMatcher(String message) {
+        try {
+            Pattern pattern = getPattern();
+            return pattern == null ? null : pattern.matcher(message);
+        } catch (PatternSyntaxException e) {
+            return null;
+        }
     }
 
-    private String MessageCleaner(String message) {
-        StringBuilder newMessage = new StringBuilder();
-        for (int i = 0; i < message.length(); i++) {
-            char current = message.charAt(i);
-            if (current == '§' || !StandardCharsets.US_ASCII.newEncoder().canEncode(current)) {
-                i++;
-            } else {
-                newMessage.append(current);
-            }
-        }
-        return newMessage.toString();
+    private String messageCleaner(String message) {
+        return message.replaceAll("§.", "");
     }
 
     public enum Mode {
