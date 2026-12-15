@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "astral-addon",
+  "version": "${version}",
+  "name": "Astral Addon",
+  "description": "Addon for Astral 6b6t",
+  "authors": [
+    "Astral"
+  ],
+  "contact": {
+    "sources": "https://github.com/astral6b6t/astral-addon"
+  },
+  "icon": "assets/astral/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "dev.astral.addon.AstralAddon"
+    ]
+  },
+  "custom": {
+    "meteor-client:color": "255,255,255",
+    "modmenu": {
+      "parent": {
+        "id": "meteor-client"
+      }
+    }
+  },
+  "depends": {
+    "java": ">=${jdk_version}",
+    "minecraft": "${minecraft_version}",
+    "meteor-client": "*"
+  }
+}
